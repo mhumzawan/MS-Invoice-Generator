@@ -10,5 +10,9 @@ Google only (Supabase → Authentication → Sign In / Providers → Google). An
 but only emails in `app_users` see any data.
 
 ## Give someone access
-SQL editor: `insert into app_users (email) values ('name@example.com');`
-Remove access: `delete from app_users where email = 'name@example.com';`
+In the app: **👥 Access** (admins only). People who sign in with Google appear under *Waiting for approval*;
+approve or dismiss them, change roles, or approve an email in advance.
+Roles: `admin` (invoices + Access page) and `member` (invoices only).
+
+SQL fallback: `select approve_user('name@example.com', 'member');` only works when signed in as an admin, so from the
+SQL editor use `insert into app_users (email, role) values ('name@example.com', 'member');`
