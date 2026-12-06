@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Invoice Hub · Management Services</title>
 <meta name="theme-color" content="#111827">
-<link rel="apple-touch-icon" href="Signature.png">
+<meta name="robots" content="noindex">
 <style>
   :root {
     --bg: #f6f7f9; --card: #fff; --ink: #111827; --muted: #6b7280; --line: #e5e7eb;
@@ -14,18 +14,21 @@
   * { box-sizing: border-box; }
   body { margin: 0; font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); }
   .wrap { max-width: 1100px; margin: 0 auto; padding: 20px 16px 60px; }
-  h1 { font-size: 24px; margin: 4px 0 18px; letter-spacing: -0.01em; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
+  h1 { font-size: 22px; margin: 0; letter-spacing: -0.01em; }
+  h1 a { color: inherit; text-decoration: none; }
   h2 { font-size: 17px; margin: 0 0 12px; }
-  .modes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
-  button { font: inherit; cursor: pointer; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink); padding: 12px 14px; }
+  .who { font-size: 13px; color: var(--muted); display: flex; gap: 10px; align-items: center; }
+  button { font: inherit; cursor: pointer; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink); padding: 11px 14px; }
   button:hover { border-color: #c7cbd1; }
   button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+  button.secondary { background: var(--ink); border-color: var(--ink); color: #fff; font-weight: 600; }
+  button.small { padding: 6px 10px; font-size: 13px; border-radius: 8px; }
+  button.link { border: 0; background: none; padding: 4px 0; color: var(--muted); text-decoration: underline; }
+  button.danger { color: #b91c1c; }
   button.active { outline: 2px solid var(--ink); outline-offset: -2px; font-weight: 600; }
   button:disabled { opacity: .55; cursor: not-allowed; }
   .block { width: 100%; }
-  .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  button.secondary { background: var(--ink); border-color: var(--ink); color: #fff; font-weight: 600; }
-  @media (max-width: 760px) { .actions { grid-template-columns: 1fr; } }
   .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; margin-bottom: 14px; }
   .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
   label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 4px; }
@@ -37,61 +40,120 @@
   .x { padding: 9px 0; width: 36px; color: var(--muted); }
   .totals { display: flex; gap: 20px; flex-wrap: wrap; justify-content: flex-end; font-size: 14px; color: var(--muted); }
   .totals b { color: var(--ink); }
+  .actions { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
   .hidden { display: none !important; }
   .note { padding: 10px 12px; border-radius: 8px; background: #ecfdf5; color: #065f46; margin-bottom: 14px; font-size: 14px; }
   .err { background: #fef2f2; color: #991b1b; }
-  .mic { width: 120px; height: 120px; border-radius: 50%; display: grid; place-items: center; margin: 10px auto 14px; font-size: 42px; background: var(--card); border: 2px solid var(--line); }
-  .mic.rec { background: var(--accent); border-color: var(--accent); color: #fff; animation: pulse 1.2s infinite; }
-  @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(225,29,72,.45); } 50% { box-shadow: 0 0 0 14px rgba(225,29,72,0); } }
-  .center { text-align: center; }
   .muted { color: var(--muted); font-size: 14px; }
+  .center { text-align: center; }
+  .toolbar { display: flex; gap: 10px; margin-bottom: 14px; }
+  .toolbar input { flex: 1; }
+  .tablewrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th { font-size: 12px; text-transform: uppercase; letter-spacing: .03em; color: var(--muted); font-weight: 600; }
+  td.num, th.num { text-align: right; }
+  td.buyer { white-space: normal; min-width: 160px; }
+  tr.click { cursor: pointer; }
+  tr.click:hover td { background: #f9fafb; }
+  td.acts { display: flex; gap: 6px; justify-content: flex-end; }
+  .show-sm { display: none; }
+  .sub { font-size: 12px; color: var(--muted); }
+  .editor-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+  .status { font-size: 13px; color: var(--muted); }
+  .status.dirty { color: #b45309; }
+  .login { max-width: 380px; margin: 40px auto; }
+  .login input { margin-bottom: 12px; }
+  .modes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  .mic { width: 120px; height: 120px; border-radius: 50%; display: grid; place-items: center; margin: 10px auto 14px; font-size: 42px; background: var(--card); border: 2px solid var(--line); }
+  .mic.rec { background: var(--accent); border-color: var(--accent); color: #fff; }
   audio { width: 100%; margin: 8px 0 12px; }
   @media (max-width: 760px) {
     .grid3 { grid-template-columns: 1fr; }
     .row { grid-template-columns: 1fr 1fr; }
     .row .desc { grid-column: 1 / -1; order: -1; }
     .row .x { grid-column: 1 / -1; justify-self: end; width: auto; padding: 6px 14px; }
+    .actions { grid-template-columns: 1fr; }
+    .hide-sm { display: none; }
+    .show-sm { display: block; }
+    th, td { padding: 10px 5px; }
+    td.buyer { min-width: 0; }
+    td.acts { flex-direction: column; align-items: stretch; }
+    .toolbar { flex-direction: column; }
   }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>Printing Business Invoice Hub</h1>
+  <header>
+    <h1><a href="#/">Management Services · Invoice Hub</a></h1>
+    <div class="who hidden" id="who"><span id="whoEmail"></span><button class="small" id="signOut">Sign out</button></div>
+  </header>
 
-  <div class="modes">
-    <button id="btnTyping">Create Invoice by Typing</button>
-    <button id="btnVoice">Create Invoice by Voice</button>
-  </div>
+  <div id="boot" class="muted center">Loading…</div>
 
-  <!-- VOICE -->
-  <section id="voice" class="hidden">
-    <div class="card center">
-      <h2>Voice Billing</h2>
-      <p class="muted" id="micHint">Tap the microphone and dictate the buyer, bill number, PO, phone and each item (qty, description, rate, tax %).</p>
-      <button class="mic" id="micBtn" aria-label="Record">🎙️</button>
-      <div id="recTime" class="muted"></div>
-      <audio id="playback" controls class="hidden"></audio>
-      <div id="pinWrap" class="hidden" style="max-width:260px;margin:0 auto 12px;text-align:left">
-        <label for="pin">App PIN</label>
-        <input id="pin" type="password" inputmode="numeric" autocomplete="off">
-      </div>
-      <button class="primary block hidden" id="parseBtn">✨ Click to Generate Invoice</button>
-      <div id="voiceMsg" class="note err hidden" style="margin-top:12px"></div>
+  <!-- LOGIN -->
+  <section id="loginView" class="hidden">
+    <div class="card login">
+      <h2>Sign in</h2>
+      <form id="loginForm">
+        <label for="email">Email</label>
+        <input id="email" type="email" autocomplete="username" required>
+        <label for="password">Password</label>
+        <input id="password" type="password" autocomplete="current-password" required>
+        <button class="primary block" id="loginBtn" type="submit">Sign in</button>
+      </form>
+      <div id="loginMsg" class="note err hidden" style="margin:12px 0 0"></div>
     </div>
   </section>
 
-  <!-- TYPING / REVIEW -->
-  <section id="typing" class="hidden">
-    <div id="fromVoice" class="note hidden">Filled in from your dictation. Check the details, then download.</div>
+  <!-- NOT APPROVED -->
+  <section id="blockedView" class="hidden">
+    <div class="card login center">
+      <h2>Account not approved</h2>
+      <p class="muted">You're signed in, but this email hasn't been given access to the invoice records yet.</p>
+    </div>
+  </section>
+
+  <!-- LIST -->
+  <section id="listView" class="hidden">
+    <div class="toolbar">
+      <input id="search" type="search" placeholder="Search buyer, invoice no., challan no. or PO">
+      <button class="primary" id="newBtn">➕ New invoice</button>
+    </div>
+    <div class="card" style="padding:4px 8px">
+      <div class="tablewrap">
+        <table>
+          <thead><tr>
+            <th class="hide-sm">Date</th><th>Invoice</th><th class="hide-sm">Challan</th><th>Buyer</th><th class="hide-sm">PO</th>
+            <th class="num">Total</th><th class="num">Download</th>
+          </tr></thead>
+          <tbody id="listBody"></tbody>
+        </table>
+      </div>
+      <p id="listEmpty" class="muted center hidden" style="padding:20px">No invoices yet. Tap “New invoice” to make the first one.</p>
+    </div>
+    <div id="listMsg" class="note err hidden"></div>
+  </section>
+
+  <!-- EDITOR -->
+  <section id="editorView" class="hidden">
+    <div class="editor-head">
+      <button class="link" id="backBtn">← All invoices</button>
+      <span class="status" id="saveStatus"></span>
+    </div>
+    <div id="voiceSlot"></div>
+    <div id="editorMsg" class="note hidden"></div>
+
     <div class="card">
-      <h2>📋 Invoice details</h2>
+      <h2 id="editorTitle">📋 New invoice</h2>
       <div class="grid3">
         <div><label for="date">Date</label><input id="date" type="date"></div>
-        <div><label for="bill">Bill Number</label><input id="bill" placeholder="e.g., 25-26-116"></div>
-        <div><label for="phone">Phone Number</label><input id="phone" inputmode="tel"></div>
+        <div><label for="bill">Invoice (Bill) Number</label><input id="bill" placeholder="e.g., 26-27-001"></div>
+        <div><label for="challan">Delivery Challan No.</label><input id="challan" placeholder="e.g., 25076"></div>
         <div><label for="buyer">Buyer's Name</label><input id="buyer" placeholder="e.g., Zubaida Associates"></div>
         <div><label for="po">PO Number</label><input id="po"></div>
-        <div><label for="challan">Challan No. <span style="opacity:.7">(for delivery challan)</span></label><input id="challan" placeholder="e.g., 25076"></div>
+        <div><label for="phone">Phone Number</label><input id="phone" inputmode="tel"></div>
       </div>
     </div>
 
@@ -107,46 +169,246 @@
     </div>
 
     <div class="actions">
-      <button class="primary" id="genBtn">🔥 Generate and Download Invoice</button>
-      <button class="secondary" id="challanBtn">🚚 Download Delivery Challan</button>
+      <button id="saveBtn">💾 Save</button>
+      <button class="primary" id="genBtn">🔥 Save &amp; Download Invoice</button>
+      <button class="secondary" id="challanBtn">🚚 Save &amp; Download Challan</button>
+    </div>
+    <div style="margin-top:18px;text-align:right">
+      <button class="link danger hidden" id="deleteBtn">Delete this invoice</button>
     </div>
   </section>
 </div>
 
+<script src="config.js"></script>
+<script src="vendor/supabase.js"></script>
 <script src="vendor/jspdf.umd.min.js"></script>
 <script src="vendor/jspdf.plugin.autotable.min.js"></script>
 <script src="invoice-pdf.js"></script>
 <script>
 (function () {
-  // Voice mode is switched off. Set to true to bring back the "Create Invoice by Voice" option
-  // (it also needs GEMINI_API_KEY set on Netlify).
-  const VOICE_ENABLED = false;
-
+  const CFG = window.APP_CONFIG;
+  const sb = (window.__sbOverride || supabase.createClient)(CFG.supabaseUrl, CFG.supabaseKey);
   const $ = (id) => document.getElementById(id);
   const fmt = InvoicePdf.fmt;
-  let rows = [{ qty: 1, desc: '', price: 0, st: 18 }];
-
-  // ---------- mode switching ----------
-  function setMode(m) {
-    $('typing').classList.toggle('hidden', m !== 'typing');
-    $('voice').classList.toggle('hidden', m !== 'voice');
-    $('btnTyping').classList.toggle('active', m === 'typing');
-    $('btnVoice').classList.toggle('active', m === 'voice');
+  const VIEWS = ['boot', 'loginView', 'blockedView', 'listView', 'editorView'];
+  function show(v) { VIEWS.forEach((id) => $(id).classList.toggle('hidden', id !== v)); }
+  function msg(id, text, isErr) {
+    const el = $(id); el.textContent = text || ''; el.classList.toggle('hidden', !text); el.classList.toggle('err', !!isErr);
   }
-  $('btnTyping').onclick = () => { $('fromVoice').classList.add('hidden'); setMode('typing'); };
-  $('btnVoice').onclick = () => setMode('voice');
-  if (!VOICE_ENABLED) {
-    setMode('typing');
-    document.querySelector('.modes').remove();
-    $('voice').remove();
-  }
-
-  // ---------- typing form ----------
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
   function todayISO() {
     const d = new Date();
     return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   }
-  $('date').value = todayISO();
+  function ddmmyyyy(iso) { if (!iso) return ''; const [y, m, d] = iso.split('-'); return d + '-' + m + '-' + y; }
+  function safeName(s) { return String(s || 'Draft').replace(/[^\w.-]+/g, '-'); }
+
+  // ---------- auth ----------
+  let user = null;
+  async function onSession(session) {
+    user = session ? session.user : null;
+    $('who').classList.toggle('hidden', !user);
+    $('whoEmail').textContent = user ? user.email : '';
+    if (!user) { show('loginView'); return; }
+    const { data: ok, error } = await sb.rpc('is_allowed');
+    if (error || !ok) { show('blockedView'); return; }
+    route();
+  }
+  $('loginForm').onsubmit = async (e) => {
+    e.preventDefault();
+    msg('loginMsg', '');
+    $('loginBtn').disabled = true; $('loginBtn').textContent = 'Signing in…';
+    const { data, error } = await sb.auth.signInWithPassword({ email: $('email').value.trim(), password: $('password').value });
+    $('loginBtn').disabled = false; $('loginBtn').textContent = 'Sign in';
+    if (error) { msg('loginMsg', error.message === 'Invalid login credentials' ? 'Wrong email or password.' : error.message, true); return; }
+    $('password').value = '';
+    onSession(data.session);
+  };
+  $('signOut').onclick = async () => {
+    if (dirty && !confirm('You have unsaved changes. Sign out anyway?')) return;
+    dirty = false;
+    await sb.auth.signOut(); location.hash = '#/'; onSession(null);
+  };
+
+  // ---------- routing ----------
+  window.addEventListener('hashchange', () => { if (user) route(); });
+  function route() {
+    const h = location.hash || '#/';
+    if (h === '#/new') return openEditor(null);
+    const m = h.match(/^#\/inv\/([0-9a-f-]{36})$/i);
+    if (m) return openEditor(m[1]);
+    return openList();
+  }
+  function go(hash) {
+    if (location.hash === hash) route(); else location.hash = hash;
+  }
+
+  // ---------- list ----------
+  let allInvoices = [];
+  async function openList() {
+    if (dirty && !confirm('You have unsaved changes on this invoice. Leave without saving?')) {
+      history.replaceState(null, '', currentId ? '#/inv/' + currentId : '#/new'); return;
+    }
+    dirty = false;
+    show('listView'); msg('listMsg', '');
+    const { data, error } = await sb.from('invoices')
+      .select('id, invoice_no, challan_no, invoice_date, buyer_name, po_number, total_inc')
+      .order('invoice_date', { ascending: false }).order('created_at', { ascending: false }).limit(1000);
+    if (error) { msg('listMsg', 'Could not load invoices: ' + error.message, true); return; }
+    allInvoices = data || [];
+    renderList();
+  }
+  function renderList() {
+    const q = $('search').value.trim().toLowerCase();
+    const list = q ? allInvoices.filter((r) =>
+      [r.buyer_name, r.invoice_no, r.challan_no, r.po_number].some((v) => String(v || '').toLowerCase().includes(q))) : allInvoices;
+    $('listBody').innerHTML = list.map((r) =>
+      '<tr class="click" data-id="' + r.id + '">' +
+        '<td class="hide-sm">' + esc(ddmmyyyy(r.invoice_date)) + '</td>' +
+        '<td><b>' + esc(r.invoice_no) + '</b><div class="show-sm sub">' + esc(ddmmyyyy(r.invoice_date)) + '</div></td>' +
+        '<td class="hide-sm">' + esc(r.challan_no || '—') + '</td>' +
+        '<td class="buyer">' + esc(r.buyer_name) + '</td>' +
+        '<td class="hide-sm">' + esc(r.po_number || '') + '</td>' +
+        '<td class="num">' + fmt(r.total_inc) + '</td>' +
+        '<td class="acts">' +
+          '<button class="small" data-dl="invoice" data-id="' + r.id + '">Invoice</button>' +
+          '<button class="small" data-dl="challan" data-id="' + r.id + '"' + (r.challan_no ? '' : ' disabled title="No challan number"') + '>Challan</button>' +
+        '</td></tr>').join('');
+    $('listEmpty').classList.toggle('hidden', list.length > 0);
+    $('listEmpty').textContent = allInvoices.length ? 'No invoices match your search.' : 'No invoices yet. Tap “New invoice” to make the first one.';
+  }
+  $('search').addEventListener('input', renderList);
+  $('newBtn').onclick = () => go('#/new');
+  $('listBody').addEventListener('click', async (e) => {
+    const btn = e.target.closest('button[data-dl]');
+    if (btn) {
+      e.stopPropagation();
+      btn.disabled = true;
+      try {
+        const inv = await fetchInvoice(btn.dataset.id);
+        if (btn.dataset.dl === 'invoice') downloadInvoice(inv); else downloadChallan(inv);
+      } catch (err) { msg('listMsg', err.message, true); }
+      btn.disabled = false;
+      return;
+    }
+    const tr = e.target.closest('tr[data-id]');
+    if (tr) go('#/inv/' + tr.dataset.id);
+  });
+
+  async function fetchInvoice(id) {
+    const { data, error } = await sb.from('invoices')
+      .select('*, invoice_items(position, qty, description, price, st_rate)')
+      .eq('id', id).single();
+    if (error) throw new Error('Could not load the invoice: ' + error.message);
+    data.invoice_items.sort((a, b) => a.position - b.position);
+    return data;
+  }
+
+  // ---------- PDFs (from a saved record or the form) ----------
+  let signature = null;
+  fetch('Signature.png').then((r) => r.ok ? r.blob() : null).then((b) => {
+    if (!b) return;
+    const fr = new FileReader();
+    fr.onload = () => { signature = { dataUrl: fr.result, format: 'PNG' }; };
+    fr.readAsDataURL(b);
+  }).catch(() => {});
+
+  function downloadInvoice(inv) {
+    const meta = { date: ddmmyyyy(inv.invoice_date), buyer_name: inv.buyer_name, bill_number: inv.invoice_no, po_number: inv.po_number, phone: inv.phone };
+    const lines = inv.invoice_items.map((it) => ({ qty: it.qty, description: it.description, price: it.price, st_rate: it.st_rate }));
+    InvoicePdf.buildInvoicePdf(window.jspdf.jsPDF, meta, lines, signature).save('Bill_' + safeName(inv.invoice_no) + '.pdf');
+  }
+  function downloadChallan(inv) {
+    const meta = { challan_no: inv.challan_no, date: ddmmyyyy(inv.invoice_date), po_number: inv.po_number, deliver_to: inv.buyer_name };
+    const lines = inv.invoice_items.map((it) => ({ qty: it.qty, description: it.description }));
+    InvoicePdf.buildChallanPdf(window.jspdf.jsPDF, meta, lines).save('DC_' + safeName(inv.challan_no) + '.pdf');
+  }
+
+  // ---------- editor ----------
+  let rows = [], currentId = null, dirty = false;
+  function newRow() { return { qty: 1, desc: '', price: 0, st: 18 }; }
+  function setDirty(v) {
+    dirty = v;
+    const s = $('saveStatus');
+    s.classList.toggle('dirty', v);
+    if (v) s.textContent = 'Unsaved changes';
+  }
+  window.addEventListener('beforeunload', (e) => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+
+  function fillForm(inv) {
+    $('date').value = inv.invoice_date || todayISO();
+    $('bill').value = inv.invoice_no || '';
+    $('challan').value = inv.challan_no || '';
+    $('buyer').value = inv.buyer_name || '';
+    $('po').value = inv.po_number || '';
+    $('phone').value = inv.phone || '';
+    rows = (inv.invoice_items || []).map((it) => ({ qty: +it.qty, desc: it.description, price: +it.price, st: +it.st_rate }));
+    if (!rows.length) rows = [newRow()];
+    renderRows();
+  }
+  function formToRecord() {
+    return {
+      invoice_date: $('date').value || todayISO(), invoice_no: $('bill').value.trim(), challan_no: $('challan').value.trim(),
+      buyer_name: $('buyer').value.trim(), po_number: $('po').value.trim(), phone: $('phone').value.trim(),
+      invoice_items: rows.map((r, i) => ({ position: i, qty: +r.qty || 0, description: r.desc, price: +r.price || 0, st_rate: r.st === '' ? 18 : (+r.st || 0) }))
+    };
+  }
+
+  async function openEditor(id) {
+    if (dirty && id !== currentId) {
+      if (!confirm('You have unsaved changes on this invoice. Leave without saving?')) {
+        history.replaceState(null, '', currentId ? '#/inv/' + currentId : '#/new'); return;
+      }
+    }
+    show('editorView'); msg('editorMsg', '');
+    currentId = id; setDirty(false); $('saveStatus').textContent = '';
+    $('deleteBtn').classList.toggle('hidden', !id);
+    if (!id) {
+      $('editorTitle').textContent = '📋 New invoice';
+      fillForm({ invoice_date: todayISO() });
+      suggestNumbers();
+      return;
+    }
+    $('editorTitle').textContent = '📋 Loading…';
+    try {
+      const inv = await fetchInvoice(id);
+      fillForm(inv);
+      $('editorTitle').textContent = '📋 Invoice ' + inv.invoice_no;
+      $('saveStatus').textContent = 'Saved';
+    } catch (err) {
+      $('editorTitle').textContent = '📋 Invoice';
+      msg('editorMsg', err.message, true);
+    }
+  }
+
+  // Suggest the next invoice / challan number from the most recent records. Always editable.
+  function fiscalYear(d) {
+    const y = d.getFullYear() % 100, start = d.getMonth() >= 6 ? y : y - 1; // Pakistan FY: July–June
+    return String(start).padStart(2, '0') + '-' + String((start + 1) % 100).padStart(2, '0');
+  }
+  function bump(s) {
+    const m = String(s).match(/^(.*?)(\d+)(\D*)$/);
+    if (!m) return '';
+    return m[1] + String(+m[2] + 1).padStart(m[2].length, '0') + m[3];
+  }
+  function nextInvoiceNo(last) {
+    const fy = fiscalYear(new Date());
+    if (!last) return fy + '-001';
+    const m = last.match(/^(\d{2}-\d{2})-(\d+)$/);
+    if (m && m[1] !== fy) return fy + '-' + '1'.padStart(m[2].length, '0');
+    return bump(last);
+  }
+  async function suggestNumbers() {
+    const [a, b] = await Promise.all([
+      sb.from('invoices').select('invoice_no').order('created_at', { ascending: false }).limit(1),
+      sb.from('invoices').select('challan_no').not('challan_no', 'is', null).order('created_at', { ascending: false }).limit(1)
+    ]);
+    if (currentId || dirty) return; // user already started typing / switched invoice
+    const lastInv = a.data && a.data[0] ? a.data[0].invoice_no : '';
+    const lastCh = b.data && b.data[0] ? b.data[0].challan_no : '';
+    if (!$('bill').value) $('bill').value = nextInvoiceNo(lastInv);
+    if (!$('challan').value && lastCh) $('challan').value = bump(lastCh);
+  }
 
   function field(cls, label, key, i, opts) {
     const v = rows[i][key];
@@ -154,7 +416,7 @@
     return '<div class="' + cls + '"><label>' + label + '</label><input ' +
       (ro ? 'readonly tabindex="-1" data-out="' + key + '"' : 'data-k="' + key + '"') +
       ' data-i="' + i + '" ' + (opts && opts.num ? 'type="number" inputmode="decimal" step="any" min="0"' : '') +
-      ' value="' + (ro ? '' : String(v).replace(/"/g, '&quot;')) + '"' +
+      ' value="' + (ro ? '' : esc(v)) + '"' +
       (key === 'desc' ? ' placeholder="Job printing specifications..."' : '') + '></div>';
   }
   function renderRows() {
@@ -186,163 +448,89 @@
   }
   $('rows').addEventListener('input', (e) => {
     const k = e.target.dataset.k; if (!k) return;
-    rows[+e.target.dataset.i][k] = e.target.value; recalc();
+    rows[+e.target.dataset.i][k] = e.target.value; recalc(); setDirty(true);
   });
   $('rows').addEventListener('click', (e) => {
     const d = e.target.dataset.del; if (d === undefined) return;
-    rows.splice(+d, 1); renderRows();
+    rows.splice(+d, 1); renderRows(); setDirty(true);
   });
-  $('addRow').onclick = () => { rows.push({ qty: 1, desc: '', price: 0, st: 18 }); renderRows(); };
-  renderRows();
+  $('addRow').onclick = () => { rows.push(newRow()); renderRows(); setDirty(true); };
+  ['date', 'bill', 'challan', 'buyer', 'po', 'phone'].forEach((id) => $(id).addEventListener('input', () => setDirty(true)));
 
-  // ---------- signature (loaded once) ----------
-  let signature = null;
-  fetch('Signature.png').then((r) => r.ok ? r.blob() : null).then((b) => {
-    if (!b) return;
-    const fr = new FileReader();
-    fr.onload = () => { signature = { dataUrl: fr.result, format: 'PNG' }; };
-    fr.readAsDataURL(b);
-  }).catch(() => {});
-
-  // ---------- PDF ----------
-  function ddmmyyyy(iso) {
-    if (!iso) return '';
-    const [y, m, d] = iso.split('-'); return d + '-' + m + '-' + y;
-  }
-  $('challanBtn').onclick = () => {
-    const meta = {
-      challan_no: $('challan').value.trim(), date: ddmmyyyy($('date').value),
-      po_number: $('po').value, deliver_to: $('buyer').value
+  async function save() {
+    const rec = formToRecord();
+    if (!rec.invoice_no) { msg('editorMsg', 'Add an invoice number first.', true); $('bill').focus(); return null; }
+    if (!rec.invoice_items.some((it) => it.description.trim() || it.qty)) { msg('editorMsg', 'Add at least one line item.', true); return null; }
+    ['saveBtn', 'genBtn', 'challanBtn'].forEach((b) => $(b).disabled = true);
+    $('saveStatus').textContent = 'Saving…';
+    const p = {
+      id: currentId, invoice_no: rec.invoice_no, challan_no: rec.challan_no, invoice_date: rec.invoice_date,
+      buyer_name: rec.buyer_name, po_number: rec.po_number, phone: rec.phone,
+      items: rec.invoice_items.map((it) => ({ qty: it.qty, description: it.description, price: it.price, st_rate: it.st_rate }))
     };
-    const lines = rows.map((r) => ({ qty: r.qty, description: r.desc }));
-    const doc = InvoicePdf.buildChallanPdf(window.jspdf.jsPDF, meta, lines);
-    doc.save('DC_' + (meta.challan_no || 'Draft').replace(/[^\w.-]+/g, '-') + '.pdf');
-  };
-
-  $('genBtn').onclick = () => {
-    const meta = {
-      date: ddmmyyyy($('date').value), buyer_name: $('buyer').value, bill_number: $('bill').value,
-      po_number: $('po').value, phone: $('phone').value
-    };
-    const lines = rows.map((r) => ({ qty: r.qty, description: r.desc, price: r.price, st_rate: r.st }));
-    const doc = InvoicePdf.buildInvoicePdf(window.jspdf.jsPDF, meta, lines, signature);
-    const name = 'Bill_' + (meta.bill_number || 'Draft').replace(/[^\w.-]+/g, '-') + '.pdf';
-    doc.save(name);
-  };
-
-  // ---------- voice ----------
-  if (!VOICE_ENABLED) return;
-  let recorder = null, chunks = [], wavB64 = null, timer = null, started = 0;
-  const MAX_SECONDS = 180;
-
-  function showVoiceMsg(t) { $('voiceMsg').textContent = t; $('voiceMsg').classList.toggle('hidden', !t); }
-
-  $('micBtn').onclick = async () => {
-    if (recorder && recorder.state === 'recording') { recorder.stop(); return; }
-    showVoiceMsg('');
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      chunks = []; wavB64 = null;
-      recorder = new MediaRecorder(stream);
-      recorder.ondataavailable = (e) => e.data.size && chunks.push(e.data);
-      recorder.onstop = async () => {
-        stream.getTracks().forEach((t) => t.stop());
-        clearInterval(timer);
-        $('micBtn').classList.remove('rec'); $('micBtn').textContent = '🎙️';
-        const blob = new Blob(chunks, { type: recorder.mimeType || 'audio/webm' });
-        $('playback').src = URL.createObjectURL(blob); $('playback').classList.remove('hidden');
-        $('recTime').textContent = 'Preparing audio…';
-        try {
-          wavB64 = await toWavBase64(blob);
-          $('recTime').textContent = 'Recorded. Tap the mic again to re-record.';
-          $('parseBtn').classList.remove('hidden');
-        } catch (err) {
-          showVoiceMsg('Could not read the recording: ' + err.message);
-          $('recTime').textContent = '';
-        }
-      };
-      recorder.start();
-      started = Date.now();
-      $('micBtn').classList.add('rec'); $('micBtn').textContent = '■';
-      $('parseBtn').classList.add('hidden'); $('playback').classList.add('hidden');
-      timer = setInterval(() => {
-        const s = Math.floor((Date.now() - started) / 1000);
-        $('recTime').textContent = 'Recording… ' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') + ' (tap to stop)';
-        if (s >= MAX_SECONDS) recorder.stop();
-      }, 250);
-    } catch (err) {
-      showVoiceMsg('Microphone not available: ' + err.message);
+    const { data, error } = await sb.rpc('save_invoice', { p: p });
+    ['saveBtn', 'genBtn', 'challanBtn'].forEach((b) => $(b).disabled = false);
+    if (error) {
+      let text = error.message;
+      if (error.code === '23505') {
+        text = /challan/.test(error.message) ? 'Challan number ' + rec.challan_no + ' is already used on another invoice.'
+                                             : 'Invoice number ' + rec.invoice_no + ' already exists.';
+      }
+      msg('editorMsg', 'Not saved: ' + text, true);
+      $('saveStatus').textContent = 'Not saved';
+      return null;
     }
-  };
-
-  // Re-encode whatever the browser recorded (webm/mp4) as 16 kHz mono WAV — a format Gemini always accepts.
-  async function toWavBase64(blob) {
-    const buf = await blob.arrayBuffer();
-    const AC = window.AudioContext || window.webkitAudioContext;
-    const ctx = new AC();
-    const decoded = await new Promise((res, rej) => ctx.decodeAudioData(buf, res, rej));
-    ctx.close && ctx.close();
-    const rate = 16000;
-    const off = new OfflineAudioContext(1, Math.ceil(decoded.duration * rate), rate);
-    const src = off.createBufferSource(); src.buffer = decoded; src.connect(off.destination); src.start();
-    const rendered = await off.startRendering();
-    const pcm = rendered.getChannelData(0);
-    const out = new DataView(new ArrayBuffer(44 + pcm.length * 2));
-    const w = (o, s) => { for (let i = 0; i < s.length; i++) out.setUint8(o + i, s.charCodeAt(i)); };
-    w(0, 'RIFF'); out.setUint32(4, 36 + pcm.length * 2, true); w(8, 'WAVE'); w(12, 'fmt ');
-    out.setUint32(16, 16, true); out.setUint16(20, 1, true); out.setUint16(22, 1, true);
-    out.setUint32(24, rate, true); out.setUint32(28, rate * 2, true); out.setUint16(32, 2, true); out.setUint16(34, 16, true);
-    w(36, 'data'); out.setUint32(40, pcm.length * 2, true);
-    for (let i = 0; i < pcm.length; i++) {
-      const s = Math.max(-1, Math.min(1, pcm[i])); out.setInt16(44 + i * 2, s < 0 ? s * 0x8000 : s * 0x7fff, true);
-    }
-    const bytes = new Uint8Array(out.buffer); let bin = '';
-    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
-    return btoa(bin);
+    const wasNew = !currentId;
+    currentId = data;
+    setDirty(false);
+    const t = new Date();
+    $('saveStatus').textContent = 'Saved ' + t.getHours() + ':' + String(t.getMinutes()).padStart(2, '0');
+    $('editorTitle').textContent = '📋 Invoice ' + rec.invoice_no;
+    $('deleteBtn').classList.remove('hidden');
+    msg('editorMsg', '');
+    if (wasNew) history.replaceState(null, '', '#/inv/' + currentId);
+    return rec;
   }
+  $('saveBtn').onclick = () => save();
+  $('genBtn').onclick = async () => {
+    const rec = await save(); if (rec) downloadInvoice(rec);
+  };
+  $('challanBtn').onclick = async () => {
+    if (!$('challan').value.trim()) { msg('editorMsg', 'Add a delivery challan number first.', true); $('challan').focus(); return; }
+    const rec = await save(); if (rec) downloadChallan(rec);
+  };
+  $('deleteBtn').onclick = async () => {
+    if (!currentId || !confirm('Delete invoice ' + $('bill').value + ' permanently?')) return;
+    const { error } = await sb.from('invoices').delete().eq('id', currentId);
+    if (error) { msg('editorMsg', 'Could not delete: ' + error.message, true); return; }
+    dirty = false; currentId = null; go('#/');
+  };
+  $('backBtn').onclick = () => go('#/');
 
-  function savedPin() { try { return localStorage.getItem('invoicePin') || ''; } catch (e) { return ''; } }
-  $('pin').value = savedPin();
-
-  $('parseBtn').onclick = async () => {
-    if (!wavB64) return;
-    const btn = $('parseBtn'); btn.disabled = true; btn.textContent = 'Processing voice data…';
-    showVoiceMsg('');
-    try {
-      const pin = $('pin').value.trim();
-      const r = await fetch('/api/parse-voice', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ audio: wavB64, mimeType: 'audio/wav', pin: pin })
+  // ---------- voice (off unless APP_CONFIG.voiceEnabled) ----------
+  if (CFG.voiceEnabled) {
+    const s = document.createElement('script');
+    s.src = 'voice.js';
+    s.onload = () => {
+      $('voiceSlot').innerHTML = '<div class="modes"><button id="btnVoice">🎙️ Fill this invoice by voice</button></div><div id="voiceBox" class="hidden"></div>';
+      window.VoiceMode.init($('voiceBox'), (d) => {
+        if (d.buyer_name) $('buyer').value = d.buyer_name;
+        if (d.bill_number) $('bill').value = d.bill_number;
+        if (d.po_number) $('po').value = d.po_number;
+        if (d.phone) $('phone').value = d.phone;
+        const items = Array.isArray(d.line_items) ? d.line_items : [];
+        if (items.length) rows = items.map((it) => ({ qty: +it.qty || 1, desc: it.description || '', price: +it.price || 0, st: it.st_rate == null ? 18 : +it.st_rate }));
+        renderRows(); setDirty(true);
+        $('voiceBox').classList.add('hidden');
+        msg('editorMsg', 'Filled in from your dictation. Check the details, then save.');
       });
-      const data = await r.json().catch(() => ({}));
-      if (r.status === 401) { $('pinWrap').classList.remove('hidden'); throw new Error('Enter the app PIN and try again.'); }
-      if (!r.ok) throw new Error(data.error || ('Server error ' + r.status));
-      try { if (pin) localStorage.setItem('invoicePin', pin); } catch (e) {}
-      fillFromVoice(data);
-    } catch (err) {
-      showVoiceMsg('Error compiling invoice: ' + err.message);
-    } finally {
-      btn.disabled = false; btn.textContent = '✨ Click to Generate Invoice';
-    }
-  };
-
-  function fillFromVoice(d) {
-    $('date').value = todayISO();
-    $('buyer').value = d.buyer_name || 'Voice Order Customer';
-    $('bill').value = d.bill_number || 'LIVE-MIC-DRAFT';
-    $('po').value = d.po_number || '';
-    $('phone').value = d.phone || '';
-    const items = Array.isArray(d.line_items) ? d.line_items : [];
-    rows = items.map((it) => ({
-      qty: +it.qty || 1, desc: it.description || 'Printing Job Order',
-      price: +it.price || 0, st: it.st_rate == null ? 18 : +it.st_rate
-    }));
-    if (!rows.length) rows = [{ qty: 1, desc: 'Voice Dictated Printing Job', price: 0, st: 18 }];
-    renderRows();
-    $('fromVoice').classList.remove('hidden');
-    setMode('typing');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+      $('btnVoice').onclick = () => $('voiceBox').classList.toggle('hidden');
+    };
+    document.body.appendChild(s);
   }
+
+  // ---------- start ----------
+  sb.auth.getSession().then(({ data }) => onSession(data.session));
 })();
 </script>
 </body>
