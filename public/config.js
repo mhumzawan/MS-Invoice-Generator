@@ -8,6 +8,6 @@ window.APP_CONFIG = {
   // Voice dictation is switched off. Set to true to bring it back (also needs GEMINI_API_KEY on Netlify).
   // Google OAuth Client ID (public; from Google Cloud → Credentials). Must match the one in
   // Supabase → Authentication → Providers → Google.
-  googleClientId: '52729442489-unm85iurvelpqb4v0qjltea7vg7b68tn.apps.googleusercontent.com',
+  googleClientId: '573371528536-rq8r00avn23og55tko64du2di097ergn.apps.googleusercontent.com',
   voiceEnabled: false
 };
