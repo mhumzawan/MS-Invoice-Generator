@@ -9,3 +9,11 @@
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "same-origin"
     Permissions-Policy = "microphone=(self)"
+
+# Some Pakistani networks block *.supabase.co. The app talks to /sb/* on its own domain,
+# and Netlify forwards it to Supabase from outside the blocked network.
+[[redirects]]
+  from = "/sb/*"
+  to = "https://datubwtqzrjsclciebpn.supabase.co/:splat"
+  status = 200
+  force = true
