@@ -5,7 +5,7 @@ Sales-tax invoice generator for **Management Services**. It's a static web app h
 - **Typing mode**: fill in the details and line items; the PDF is built in the browser (`public/invoice-pdf.js`, jsPDF).
 - **Voice mode** (switched off): record a dictation; `netlify/functions/parse-voice.mjs` sends it to Gemini and fills in the form. To turn it back on, set `VOICE_ENABLED = true` in `public/index.html` and add `GEMINI_API_KEY` on Netlify.
 
-**Records:** every invoice is saved to Supabase (see `supabase/README.md`) behind a login. Saved invoices can be searched, edited, and re-downloaded as an invoice or delivery challan. PDFs are still built in the browser.
+**Privacy:** invoices are never stored. The PDF is built in your browser and downloaded straight to your device; nothing is saved on a server.
 
 ## Deploy on Netlify
 1. Netlify → **Add new site → Import an existing project** → GitHub → `MS-Invoice-Generator`.
